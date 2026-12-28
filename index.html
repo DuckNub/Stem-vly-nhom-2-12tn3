@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAB-12 //STEM Phòng Thí Nghiệm 3D Khí Lí Tưởng Nhóm 2 12TN3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #EFECE4;
+      --bg-panel: #F7F5EF;
+      --bg-inset: #E5E1D6;
+      --bg-stage: #0D1117;
+      --ink-primary: #16191D;
+      --ink-secondary: #535861;
+      --ink-muted: #7F8590;
+      --border: #D2CCC0;
+      --border-strong: #B8B1A2;
+      --accent: #D6401E;
+      --accent-soft: rgba(214, 64, 30, 0.12);
+      --teal: #0C7C7B;
+      --teal-soft: rgba(12, 124, 123, 0.12);
+      --amber: #C47D0E;
+      --amber-soft: rgba(196, 125, 14, 0.14);
+      --danger: #C82333;
+      --danger-soft: rgba(200, 35, 51, 0.14);
+      --ok: #1E7E45;
+      --ok-soft: rgba(30, 126, 69, 0.13);
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-sans: 'IBM Plex Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* TOP INSTRUMENT BAR */
+    .topbar {
+      height: 52px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 16px;
+      user-select: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      background: var(--ink-primary);
+      color: var(--bg-paper);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      position: relative;
+    }
+    .brand-mark::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .brand-title strong {
+      font-family: var(--font-display);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .brand-title span {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-secondary);
+    }
+
+    .top-filters {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-inset);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .filter-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-btn:hover { color: var(--ink-primary); }
+    .filter-btn.active {
+      background: var(--ink-primary);
+      color: var(--bg-panel);
+    }
+
+    .top-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .progress-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+    .progress-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    /* MAIN WORKSTATION GRID */
+    .workspace {
+      height: calc(100vh - 52px);
+      display: grid;
+      grid-template-columns: 268px 1fr 352px;
+      overflow: hidden;
+    }
+
+    /* LEFT SIDEBAR: LAB SPECIMENS */
+    .sidebar {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-head {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-secondary);
+    }
+
+    .lab-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .lab-list::-webkit-scrollbar,
+    .inspector-scroll::-webkit-scrollbar { width: 6px; }
+    .lab-list::-webkit-scrollbar-thumb,
+    .inspector-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 3px;
+    }
+
+    .lab-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      gap: 8px;
+      align-items: start;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .lab-item:hover:not(.disabled) {
+      background: var(--bg-inset);
+      border-color: var(--border);
+    }
+    .lab-item.active {
+      background: var(--ink-primary);
+      color: var(--bg-panel);
+      border-color: var(--ink-primary);
+    }
+    .lab-item.disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .lab-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding-top: 1px;
+      color: var(--accent);
+    }
+    .lab-item.active .lab-num { color: #FF7B57; }
+
+    .lab-info { min-width: 0; }
+    .lab-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.28;
+      margin-bottom: 3px;
+    }
+    .lab-law {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-secondary);
+    }
+    .lab-item.active .lab-law { color: #B9C0CC; }
+
+    .lab-check {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      margin-top: 2px;
+      color: transparent;
+    }
+    .lab-item.completed .lab-check {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #fff;
+    }
+
+    /* CENTER STAGE: 3D OPTICAL VIEWPORT */
+    .stage-wrap {
+      position: relative;
+      background: var(--bg-stage);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #viewport {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #viewport:active { cursor: grabbing; }
+
+    /* FLOATING SCIENTIFIC HUD OVERLAYS */
+    .hud-top-left {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      pointer-events: none;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hud-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: #D7DFEA;
+      background: rgba(13, 17, 23, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      width: fit-content;
+      backdrop-filter: blur(6px);
+    }
+    .hud-eyebrow .tag-accent { color: #FF7B57; font-weight: 700; }
+
+    .hud-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: #F4F6FA;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+      line-height: 1.2;
+    }
+
+    .hud-formula {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #9EE2DF;
+      background: rgba(12, 124, 123, 0.22);
+      border: 1px solid rgba(158, 226, 223, 0.3);
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      width: fit-content;
+    }
+
+    .hud-top-right {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .hud-btn {
+      background: rgba(17, 22, 30, 0.84);
+      color: #E5EAF2;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(6px);
+      transition: all 0.15s;
+    }
+    .hud-btn:hover {
+      background: rgba(34, 42, 54, 0.92);
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+    .hud-btn.active {
+      background: var(--accent);
+      border-color: #FF8C6B;
+      color: #fff;
+    }
+    .hud-btn.teal-active {
+      background: var(--teal);
+      border-color: #5ED3CE;
+      color: #fff;
+    }
+
+    .hud-bottom {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .callout-bar {
+      pointer-events: auto;
+      max-width: 520px;
+      background: rgba(13, 17, 23, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-left: 3px solid var(--teal);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: #E3E8F0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      backdrop-filter: blur(8px);
+    }
+    .callout-bar.warn { border-left-color: #F0A228; }
+    .callout-bar.crit { border-left-color: #F04856; background: rgba(45, 12, 16, 0.88); }
+
+    .challenge-card {
+      pointer-events: auto;
+      width: 320px;
+      background: rgba(247, 245, 239, 0.96);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+      display: none;
+    }
+    .challenge-card.open { display: block; }
+    .challenge-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .challenge-text {
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+    .challenge-track {
+      height: 6px;
+      background: var(--bg-inset);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .challenge-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--teal);
+      transition: width 0.15s ease;
+    }
+    .challenge-fill.passed { background: var(--ok); }
+    .challenge-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .challenge-hint {
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .orbit-hint {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: rgba(226, 232, 240, 0.55);
+      pointer-events: none;
+    }
+
+    /* EMPTY / MISSING FILE BANNER */
+    .stage-notice {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 45%, #17202C 0%, #0D1117 75%);
+      z-index: 5;
+    }
+    .stage-notice.visible { display: flex; }
+    .notice-box {
+      max-width: 480px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      color: var(--ink-primary);
+    }
+    .notice-box h2 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+    .notice-box p {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      margin-bottom: 10px;
+    }
+    .notice-code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      line-height: 1.6;
+    }
+
+    /* RIGHT INSPECTOR: TELEMETRY, GRAPH, CONTROLS */
+    .inspector {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .inspector-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid rgba(30, 126, 69, 0.25);
+    }
+    .status-strip.WARNING {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: rgba(196, 125, 14, 0.35);
+    }
+    .status-strip.CRITICAL {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(200, 35, 51, 0.4);
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* TELEMETRY GRID */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .metric-cell {
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 9px;
+    }
+    .metric-cell .m-key {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-secondary);
+      margin-bottom: 2px;
+    }
+    .metric-cell .m-val {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+    }
+    .metric-cell .m-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    .extra-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .extra-pill {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+    }
+    .extra-pill span:first-child {
+      font-size: 10px;
+      color: var(--ink-secondary);
+    }
+    .extra-pill span:last-child {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--teal);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* GRAPH BOX */
+    .graph-box {
+      background: #131820;
+      border: 1px solid var(--ink-primary);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+    }
+    .graph-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #B4C0D0;
+      margin-bottom: 6px;
+    }
+    #graphCanvas {
+      width: 100%;
+      height: 158px;
+      display: block;
+    }
+
+    /* CONTROLS */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ctrl-card {
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+    }
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .ctrl-readout {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      background: var(--ink-primary);
+      border: 2px solid var(--bg-panel);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      background: var(--accent);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .toggle-switch {
+      width: 38px;
+      height: 20px;
+      border-radius: 10px;
+      background: var(--border-strong);
+      position: relative;
+      transition: background 0.16s;
+      flex-shrink: 0;
+    }
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--bg-panel);
+      transition: transform 0.16s;
+    }
+    .toggle-input { display: none; }
+    .toggle-input:checked + .toggle-switch { background: var(--teal); }
+    .toggle-input:checked + .toggle-switch::after { transform: translateX(18px); }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .action-btn {
+      flex: 1;
+      min-width: 120px;
+      background: var(--ink-primary);
+      color: var(--bg-panel);
+      border: 1px solid var(--ink-primary);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .action-btn:hover { background: var(--accent); border-color: var(--accent); }
+    .action-btn.secondary {
+      background: var(--bg-inset);
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+    .action-btn.secondary:hover { background: var(--border); }
+
+    /* PHYSICS EXPLANATION PANEL */
+    .notes-box {
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-size: 12.2px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+    .notes-box strong { color: var(--ink-primary); }
+    .notes-box p + p { margin-top: 7px; }
+
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 220px 1fr 310px;
+      }
+    }
+    @media (max-width: 860px) {
+      html, body { overflow: auto; }
+      .workspace {
+        height: auto;
+        grid-template-columns: 1fr;
+      }
+      .stage-wrap { height: 56vh; min-height: 360px; }
+      .sidebar { max-height: 220px; border-right: none; border-bottom: 1px solid var(--border-strong); }
+      .inspector { border-left: none; border-top: 1px solid var(--border-strong); }
+      .top-filters { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">12</div>
+      <div class="brand-title">
+        <strong>STEM KHÍ LÍ TƯỞNG NHÓM 2 LỚP 12TN3</strong>
+        <span>PHÒNG THÍ NGHIỆM VẬT LÍ 3D DO NHÓM 2 TRÌNH BÀY</span>
+      </div>
+    </div>
+
+    <div class="top-filters" id="filterBar">
+      <button class="filter-btn active" data-filter="all">Tất cả (10)</button>
+      <button class="filter-btn" data-filter="Boyle">Boyle</button>
+      <button class="filter-btn" data-filter="Charles">Charles</button>
+      <button class="filter-btn" data-filter="Gay-Lussac">Gay-Lussac</button>
+      <button class="filter-btn" data-filter="Tổng hợp">pV = nRT</button>
+    </div>
+
+    <div class="top-meta">
+      <div class="progress-pill">
+        <span class="progress-dot"></span>
+        <span>HOÀN THÀNH: <strong id="completedCount">0</strong>/10</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- WORKSPACE -->
+  <main class="workspace">
+    <!-- LEFT: SPECIMEN LIST -->
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <span>Danh mục mô hình 3D</span>
+        <span id="loadedCount">0/10 nạp</span>
+      </div>
+      <div class="lab-list" id="labList"></div>
+    </aside>
+
+    <!-- CENTER: 3D VIEWPORT -->
+    <section class="stage-wrap">
+      <canvas id="viewport"></canvas>
+
+      <div class="hud-top-left">
+        <div class="hud-eyebrow">
+          <span class="tag-accent" id="hudNum">LAB 01</span>
+          <span>·</span>
+          <span id="hudLaw">ĐỊNH LUẬT KHÍ LÍ TƯỞNG</span>
+        </div>
+        <h1 class="hud-title" id="hudTitle">Đang khởi tạo phòng thí nghiệm...</h1>
+        <div class="hud-formula" id="hudFormula">p · V = n · R · T</div>
+      </div>
+
+      <div class="hud-top-right">
+        <button class="hud-btn" id="btnXray" title="Bật/tắt chế độ X-Quang quan sát phân tử khí">X-Quang phân tử</button>
+        <button class="hud-btn" id="btnOrbit" title="Tự động xoay góc nhìn 3D">Tự xoay</button>
+        <button class="hud-btn" id="btnResetCam" title="Đưa camera về góc nhìn chuẩn">Góc chuẩn</button>
+        <button class="hud-btn" id="btnChallenge" title="Mở nhiệm vụ thực hành STEM">Thử thách</button>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="callout-bar" id="calloutBar">
+          Kéo chuột trái để xoay mô hình 3D, cuộn chuột để phóng to/thu nhỏ và kéo thanh trượt bên phải để thay đổi thông số thí nghiệm.
+        </div>
+
+        <div class="challenge-card" id="challengeCard">
+          <div class="challenge-head">
+            <span>NHIỆM VỤ THỰC HÀNH STEM</span>
+            <span id="challengeBadge">ĐANG THỰC HIỆN</span>
+          </div>
+          <div class="challenge-text" id="challengePrompt"></div>
+          <div class="challenge-track">
+            <div class="challenge-fill" id="challengeFill"></div>
+          </div>
+          <div class="challenge-status">
+            <span id="challengeStatusText"></span>
+            <span id="challengePct">0%</span>
+          </div>
+          <div class="challenge-hint" id="challengeHint"></div>
+        </div>
+      </div>
+
+      <div class="orbit-hint">LMB: Xoay · Scroll: Zoom · RMB: Dịch chuyển</div>
+
+      <div class="stage-notice" id="stageNotice">
+        <div class="notice-box">
+          <h2 id="noticeTitle">Chưa tìm thấy tệp mô hình 3D</h2>
+          <p id="noticeBody">
+            Hãy đặt cả 3 tệp sau trong cùng một thư mục rồi tải lại trang <code>index.html</code>:
+          </p>
+          <div class="notice-code">
+            ├── index.html &nbsp;&nbsp;&nbsp;&nbsp;(Giao diện &amp; Engine 3D)<br/>
+            ├── labs-part1.js &nbsp;(Thí nghiệm 01 → 05)<br/>
+            └── labs-part2.js &nbsp;(Thí nghiệm 06 → 10)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: TELEMETRY & CONTROLS -->
+    <aside class="inspector">
+      <div class="inspector-scroll">
+        <div class="status-strip" id="statusStrip">
+          <span id="statusText">TRẠNG THÁI ỔN ĐỊNH</span>
+          <span id="statusCode">SYS-OK</span>
+        </div>
+
+        <div>
+          <div class="section-label">
+            <span>Thông số đo thời gian thực</span>
+            <span>SI / CHUẨN VẬT LÍ 12</span>
+          </div>
+          <div class="telemetry-grid">
+            <div class="metric-cell">
+              <div class="m-key">ÁP SUẤT (p)</div>
+              <div class="m-val" id="valP">101.3</div>
+              <div class="m-sub" id="subP">1.00 atm</div>
+            </div>
+            <div class="metric-cell">
+              <div class="m-key">THỂ TÍCH (V)</div>
+              <div class="m-val" id="valV">1.00</div>
+              <div class="m-sub" id="subV">lít (dm³)</div>
+            </div>
+            <div class="metric-cell">
+              <div class="m-key">NHIỆT ĐỘ (T)</div>
+              <div class="m-val" id="valT">25.0°C</div>
+              <div class="m-sub" id="subT">298.1 K</div>
+            </div>
+            <div class="metric-cell">
+              <div class="m-key">VẬN TỐC v_rms</div>
+              <div class="m-val" id="valVrms">506</div>
+              <div class="m-sub">m/s (nhiệt độ khí)</div>
+            </div>
+          </div>
+          <div class="extra-metrics" id="extraMetrics"></div>
+        </div>
+
+        <div class="graph-box">
+          <div class="graph-header">
+            <span id="graphTitle">ĐỒ THỊ TRẠNG THÁI</span>
+            <span id="graphCoords">--</span>
+          </div>
+          <canvas id="graphCanvas"></canvas>
+        </div>
+
+        <div>
+          <div class="section-label">
+            <span>Bảng điều khiển thí nghiệm</span>
+            <span id="lawTagMini">THÔNG SỐ</span>
+          </div>
+          <div class="controls-stack" id="controlsStack"></div>
+        </div>
+
+        <div>
+          <div class="section-label">
+            <span>Cơ sở Vật lí 12 &amp; Thực tiễn</span>
+          </div>
+          <div class="notes-box" id="notesBox"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- THREE.JS r128 UMD (HOẠT ĐỘNG 100% CẢ KHI MỞ TRỰC TIẾP BẰNG file://) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+
+  <!-- SHARED ENGINE & HIGH-CRAFT 3D TOOLKIT -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Global registries shared with labs-part1.js and labs-part2.js
+      window.IDEAL_GAS_LABS = window.IDEAL_GAS_LABS || {};
+      window.IDEAL_GAS_LABS_ORDER = [
+        { id: 'boyle_lungs',      num: '01', fallbackTitle: 'Hô hấp của con người',          lawGroup: 'Boyle',      file: 'labs-part1.js' },
+        { id: 'boyle_bubbles',    num: '02', fallbackTitle: 'Bong bóng khí nổi từ đáy biển', lawGroup: 'Boyle',      file: 'labs-part1.js' },
+        { id: 'gaylussac_tire',   num: '03', fallbackTitle: 'Áp suất lốp xe theo mùa',       lawGroup: 'Gay-Lussac', file: 'labs-part1.js' },
+        { id: 'charles_balloon',  num: '04', fallbackTitle: 'Khinh khí cầu bay lên',         lawGroup: 'Charles',    file: 'labs-part1.js' },
+        { id: 'charles_pingpong', num: '05', fallbackTitle: 'Bóng bàn móp nhúng nước nóng',  lawGroup: 'Charles',    file: 'labs-part1.js' },
+        { id: 'gaylussac_cooker', num: '06', fallbackTitle: 'Nồi áp suất nấu nhanh hơn',     lawGroup: 'Gay-Lussac', file: 'labs-part2.js' },
+        { id: 'combined_aerosol', num: '07', fallbackTitle: 'Bình xịt lạnh đi & gần lửa',    lawGroup: 'Tổng hợp',   file: 'labs-part2.js' },
+        { id: 'gaylussac_jar',    num: '08', fallbackTitle: 'Hũ mứt tủ lạnh khó mở',         lawGroup: 'Gay-Lussac', file: 'labs-part2.js' },
+        { id: 'eos_engine',       num: '09', fallbackTitle: 'Động cơ đốt trong & Túi khí',   lawGroup: 'Tổng hợp',   file: 'labs-part2.js' },
+        { id: 'boyle_snack',      num: '10', fallbackTitle: 'Gói snack phồng trên máy bay',  lawGroup: 'Boyle',      file: 'labs-part2.js' }
+      ];
+
+      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (e0, e1, x) => {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+
+      // Compute RMS molecular speed of air (M = 0.02897 kg/mol)
+      function calcVrms(T_K) {
+        const R = 8.314;
+        const M = 0.02897;
+        return Math.sqrt((3 * R * Math.max(50, T_K)) / M);
+      }
+
+      // ==========================================================
+      // PROCEDURAL TEXTURE LIBRARY (ZERO FLAT PLASTIC BLOCKS)
+      // ==========================================================
+      const textureCache = {};
+
+      function makeCanvasTex(key, w, h, drawFn, repeatX, repeatY) {
+        if (textureCache[key]) return textureCache[key];
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        drawFn(ctx, w, h);
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.anisotropy = 4;
+        if (repeatX || repeatY) {
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(repeatX || 1, repeatY || 1);
+        }
+        textureCache[key] = tex;
+        return tex;
+      }
+
+      const Textures = {
+        radialGlow() {
+          return makeCanvasTex('radialGlow', 128, 128, (ctx, w, h) => {
+            const g = ctx.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2);
+            g.addColorStop(0, 'rgba(255,255,255,1)');
+            g.addColorStop(0.28, 'rgba(255,255,255,0.75)');
+            g.addColorStop(0.65, 'rgba(255,255,255,0.18)');
+            g.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, w, h);
+          });
+        },
+
+        brushedMetal() {
+          return makeCanvasTex('brushedMetal', 512, 512, (ctx, w, h) => {
+            ctx.fillStyle = '#c9ced4';
+            ctx.fillRect(0, 0, w, h);
+            for (let y = 0; y < h; y++) {
+              const v = 186 + Math.floor((Math.sin(y * 0.7) * 0.5 + Math.random()) * 32);
+              ctx.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
+              ctx.fillRect(0, y, w, 1);
+            }
+            for (let i = 0; i < 900; i++) {
+              const x = Math.random() * w;
+              const y = Math.random() * h;
+              const len = 30 + Math.random() * 140;
+              ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.12)' : 'rgba(40,48,58,0.12)';
+              ctx.fillRect(x, y, len, 1);
+            }
+          }, 2, 2);
+        },
+
+        tireTread() {
+          return makeCanvasTex('tireTread', 512, 512, (ctx, w, h) => {
+            ctx.fillStyle = '#1b1d21';
+            ctx.fillRect(0, 0, w, h);
+            // Circumferential grooves
+            ctx.fillStyle = '#0a0b0d';
+            [115, 225, 287, 397].forEach(x => ctx.fillRect(x, 0, 14, h));
+            // Angled chevron blocks
+            ctx.strokeStyle = '#090a0c';
+            ctx.lineWidth = 10;
+            for (let y = -64; y < h + 64; y += 44) {
+              ctx.beginPath();
+              ctx.moveTo(10, y);
+              ctx.lineTo(115, y + 26);
+              ctx.moveTo(w - 10, y);
+              ctx.lineTo(w - 115, y + 26);
+              ctx.moveTo(132, y + 18);
+              ctx.lineTo(222, y + 4);
+              ctx.moveTo(w - 132, y + 18);
+              ctx.lineTo(w - 222, y + 4);
+              ctx.stroke();
+            }
+            // Rubber micro-grain
+            for (let i = 0; i < 4000; i++) {
+              ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.15)';
+              ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+            }
+          }, 1, 6);
+        },
+
+        asphalt() {
+          return makeCanvasTex('asphalt', 512, 512, (ctx, w, h) => {
+            ctx.fillStyle = '#24272c';
+            ctx.fillRect(0, 0, w, h);
+            for (let i = 0; i < 12000; i++) {
+              const g = 25 + Math.floor(Math.random() * 48);
+              ctx.fillStyle = `rgb(${g},${g + 1},${g + 3})`;
+              ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+            }
+            // Road dashed marking
+            ctx.fillStyle = 'rgba(232, 189, 72, 0.72)';
+            ctx.fillRect(w / 2 - 8, 28, 16, 170);
+            ctx.fillRect(w / 2 - 8, 290, 16, 170);
+          }, 2, 2);
+        },
+
+        caustics() {
+          return makeCanvasTex('caustics', 512, 512, (ctx, w, h) => {
+            ctx.fillStyle = '#143342';
+            ctx.fillRect(0, 0, w, h);
+            // Sandy ridges
+            for (let i = 0; i < 3800; i++) {
+              const c = 38 + Math.floor(Math.random() * 35);
+              ctx.fillStyle = `rgba(${c + 45}, ${c + 65}, ${c + 55}, 0.25)`;
+              ctx.fillRect(Math.random() * w, Math.random() * h, 3, 2);
+            }
+            // Bright underwater caustic web
+            ctx.strokeStyle = 'rgba(130, 238, 255, 0.36)';
+            ctx.lineWidth = 3;
+            for (let i = 0; i < 34; i++) {
+              const cx = (i * 97) % w;
+              const cy = (i * 151) % h;
+              const r = 36 + (i % 5) * 16;
+              ctx.beginPath();
+              ctx.ellipse(cx, cy, r, r * 0.62, (i * 0.7), 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }, 3, 3);
+        },
+
+        balloonGores() {
+          return makeCanvasTex('balloonGores', 1024, 512, (ctx, w, h) => {
+            const palette = ['#D9411E', '#F4EFE4', '#163A59', '#E6A11E', '#F4EFE4', '#0E7C7B'];
+            const gores = 16;
+            const gw = w / gores;
+            for (let i = 0; i < gores; i++) {
+              ctx.fillStyle = palette[i % palette.length];
+              ctx.fillRect(i * gw, 0, gw + 1, h);
+            }
+            // Horizontal ripstop nylon panels & seams
+            ctx.strokeStyle = 'rgba(15, 20, 28, 0.28)';
+            ctx.lineWidth = 2;
+            for (let i = 0; i <= gores; i++) {
+              ctx.beginPath();
+              ctx.moveTo(i * gw, 0);
+              ctx.lineTo(i * gw, h);
+              ctx.stroke();
+            }
+            for (let y = 48; y < h; y += 52) {
+              ctx.beginPath();
+              ctx.moveTo(0, y);
+              ctx.lineTo(w, y);
+              ctx.stroke();
+            }
+            // Equatorial geometric band
+            ctx.fillStyle = '#121820';
+            ctx.fillRect(0, h * 0.44, w, h * 0.08);
+            ctx.fillStyle = '#E6A11E';
+            for (let i = 0; i < gores; i++) {
+              ctx.beginPath();
+              ctx.moveTo(i * gw + gw * 0.5, h * 0.445);
+              ctx.lineTo((i + 1) * gw - 4, h * 0.48);
+              ctx.lineTo(i * gw + gw * 0.5, h * 0.515);
+              ctx.lineTo(i * gw + 4, h * 0.48);
+              ctx.closePath();
+              ctx.fill();
+            }
+          });
+        },
+
+        woodWicker() {
+          return makeCanvasTex('woodWicker', 256, 256, (ctx, w, h) => {
+            ctx.fillStyle = '#6c4928';
+            ctx.fillRect(0, 0, w, h);
+            for (let y = 0; y < h; y += 16) {
+              for (let x = 0; x < w; x += 32) {
+                const shift = ((y / 16) % 2) * 16;
+                ctx.fillStyle = '#9c6e3e';
+                ctx.fillRect((x + shift) % w, y + 2, 26, 10);
+                ctx.fillStyle = '#4c3118';
+                ctx.fillRect((x + shift + 26) % w, y, 6, 16);
+              }
+            }
+          }, 2, 2);
+        },
+
+        aerosolLabel() {
+          return makeCanvasTex('aerosolLabel', 1024, 512, (ctx, w, h) => {
+            // Deep technical cobalt & brushed band
+            ctx.fillStyle = '#16273B';
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#EFECE4';
+            ctx.fillRect(0, 48, w, 130);
+            ctx.fillStyle = '#D6401E';
+            ctx.fillRect(0, 178, w, 18);
+
+            // Title text
+            ctx.fillStyle = '#16191D';
+            ctx.font = 'bold 54px sans-serif';
+            ctx.fillText('AERO-LAB 12', 70, 118);
+            ctx.font = '600 24px monospace';
+            ctx.fillStyle = '#4D5663';
+            ctx.fillText('KHÍ NÉN ÁP SUẤT CAO · PROPELLANT R-134', 72, 156);
+
+            // Hazard warning stripes at bottom
+            ctx.fillStyle = '#E5A01D';
+            ctx.fillRect(0, h - 108, w, 78);
+            ctx.fillStyle = '#16191D';
+            for (let x = -80; x < w + 80; x += 48) {
+              ctx.beginPath();
+              ctx.moveTo(x, h - 108);
+              ctx.lineTo(x + 22, h - 108);
+              ctx.lineTo(x - 10, h - 30);
+              ctx.lineTo(x - 32, h - 30);
+              ctx.closePath();
+              ctx.fill();
+            }
+            ctx.fillStyle = '#16191D';
+            ctx.fillRect(210, h - 98, 600, 58);
+            ctx.fillStyle = '#F7C948';
+            ctx.font = 'bold 28px monospace';
+            ctx.fillText('CẢNH BÁO: KHÔNG ĐỂ GẦN LỬA > 50°C', 238, h - 60);
+
+            // Technical spec lines
+            ctx.fillStyle = '#DCE4EE';
+            ctx.font = '500 22px monospace';
+            ctx.fillText('V = 0.40 L (ĐẲNG TÍCH)   |   P_max = 1200 kPa', 72, 265);
+            ctx.fillText('GIÃN NỞ ĐOẠN NHIỆT KHI PHUN -> HẠ NHIỆT ĐỘ THÂN LON', 72, 310);
+          });
+        },
+
+        frost() {
+          return makeCanvasTex('frost', 512, 512, (ctx, w, h) => {
+            ctx.clearRect(0, 0, w, h);
+            for (let i = 0; i < 6000; i++) {
+              const a = 0.1 + Math.random() * 0.45;
+              ctx.fillStyle = `rgba(218, 244, 255, ${a})`;
+              const s = 1 + Math.random() * 4;
+              ctx.fillRect(Math.random() * w, Math.random() * h, s, s);
+            }
+            ctx.strokeStyle = 'rgba(240, 252, 255, 0.55)';
+            ctx.lineWidth = 1.2;
+            for (let i = 0; i < 90; i++) {
+              const x = Math.random() * w;
+              const y = Math.random() * h;
+              const r = 6 + Math.random() * 14;
+              for (let k = 0; k < 6; k++) {
+                const ang = (k * Math.PI) / 3;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + Math.cos(ang) * r, y + Math.sin(ang) * r);
+                ctx.stroke();
+              }
+            }
+          }, 2, 2);
+        },
+
+        jam() {
+          return makeCanvasTex('jam', 512, 512, (ctx, w, h) => {
+            const g = ctx.createLinearGradient(0, 0, 0, h);
+            g.addColorStop(0, '#8A1228');
+            g.addColorStop(0.5, '#6B0C1D');
+            g.addColorStop(1, '#4A0713');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, w, h);
+            // Strawberry chunks & tiny seeds
+            for (let i = 0; i < 45; i++) {
+              ctx.fillStyle = 'rgba(175, 28, 52, 0.42)';
+              ctx.beginPath();
+              ctx.ellipse(Math.random() * w, Math.random() * h, 14 + Math.random() * 18, 9 + Math.random() * 12, Math.random() * 3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            for (let i = 0; i < 320; i++) {
+              ctx.fillStyle = 'rgba(235, 198, 130, 0.65)';
+              ctx.fillRect(Math.random() * w, Math.random() * h, 2.5, 4);
+            }
+          });
+        },
+
+        snackFoil() {
+          return makeCanvasTex('snackFoil', 1024, 1024, (ctx, w, h) => {
+            // Bold snack brand foil
+            const g = ctx.createLinearGradient(0, 0, w, h);
+            g.addColorStop(0, '#D93418');
+            g.addColorStop(0.55, '#B72210');
+            g.addColorStop(1, '#8C1509');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, w, h);
+
+            // Top & bottom metallic crimp bands
+            ctx.fillStyle = '#E8BE3B';
+            ctx.fillRect(0, 0, w, 72);
+            ctx.fillRect(0, h - 72, w, 72);
+            ctx.fillStyle = '#181A1F';
+            for (let x = 0; x < w; x += 18) {
+              ctx.fillRect(x, 0, 5, 58);
+              ctx.fillRect(x, h - 58, 5, 58);
+            }
+
+            // Diagonal golden burst
+            ctx.fillStyle = '#F5C438';
+            ctx.beginPath();
+            ctx.ellipse(w * 0.5, h * 0.42, 340, 210, -0.08, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#16191D';
+            ctx.lineWidth = 14;
+            ctx.stroke();
+
+            // Brand typography
+            ctx.fillStyle = '#16191D';
+            ctx.textAlign = 'center';
+            ctx.font = '900 112px sans-serif';
+            ctx.fillText('CRISP!', w * 0.5, h * 0.42);
+            ctx.font = 'bold 42px monospace';
+            ctx.fillStyle = '#991D0D';
+            ctx.fillText('KHOAI TÂY GIÒN · N₂ SEALED', w * 0.5, h * 0.50);
+
+            // Chips illustration circles
+            ctx.fillStyle = '#F7C948';
+            ctx.strokeStyle = '#B87414';
+            ctx.lineWidth = 6;
+            [
+              [280, 730, 88, 56, 0.3],
+              [520, 760, 102, 62, -0.2],
+              [740, 725, 86, 54, 0.45]
+            ].forEach(([cx, cy, rx, ry, rot]) => {
+              ctx.beginPath();
+              ctx.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            });
+
+            ctx.fillStyle = '#FFF7E0';
+            ctx.font = 'bold 34px monospace';
+            ctx.fillText('ĐÓNG GÓI Ở 101.3 kPa · KHÍ NITƠ BẢO QUẢN', w * 0.5, h - 108);
+          });
+        }
+      };
+
+      // ==========================================================
+      // SMOOTH GEOMETRY BUILDERS (COMPATIBLE WITH THREE r128)
+      // ==========================================================
+      const Geo = {
+        // Smooth capsule using LatheGeometry (Three r128 has no built-in CapsuleGeometry)
+        capsule(radius, length, capSegs, radSegs) {
+          capSegs = capSegs || 10;
+          radSegs = radSegs || 24;
+          const pts = [];
+          const half = length * 0.5;
+          for (let i = 0; i <= capSegs; i++) {
+            const a = -Math.PI / 2 + (i / capSegs) * (Math.PI / 2);
+            pts.push(new THREE.Vector2(Math.max(0.0005, Math.cos(a) * radius), -half + Math.sin(a) * radius));
+          }
+          for (let i = 0; i <= capSegs; i++) {
+            const a = (i / capSegs) * (Math.PI / 2);
+            pts.push(new THREE.Vector2(Math.max(0.0005, Math.cos(a) * radius), half + Math.sin(a) * radius));
+          }
+          const g = new THREE.LatheGeometry(pts, radSegs);
+          g.computeVertexNormals();
+          return g;
+        },
+
+        lathe(pairs, segs) {
+          const pts = pairs.map(p => new THREE.Vector2(Math.max(0.0005, p[0]), p[1]));
+          const g = new THREE.LatheGeometry(pts, segs || 48);
+          g.computeVertexNormals();
+          return g;
+        },
+
+        roundedCylinder(radius, height, bevel, segs) {
+          bevel = Math.min(bevel || 0.06, radius * 0.4, height * 0.4);
+          const h2 = height * 0.5;
+          const pts = [
+            [0.0005, -h2],
+            [radius - bevel, -h2],
+            [radius - bevel * 0.3, -h2 + bevel * 0.25],
+            [radius, -h2 + bevel],
+            [radius, h2 - bevel],
+            [radius - bevel * 0.3, h2 - bevel * 0.25],
+            [radius - bevel, h2],
+            [0.0005, h2]
+          ];
+          return this.lathe(pts, segs || 48);
+        }
+      };
+
+      // ==========================================================
+      // PBR STUDIO MATERIAL PRESETS
+      // ==========================================================
+      const Materials = {
+        glass(tint, opacity) {
+          return new THREE.MeshPhysicalMaterial({
+            color: tint !== undefined ? tint : 0xdff2ff,
+            metalness: 0.05,
+            roughness: 0.06,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.04,
+            reflectivity: 0.95,
+            transparent: true,
+            opacity: opacity !== undefined ? opacity : 0.26,
+            depthWrite: false,
+            side: THREE.DoubleSide
+          });
+        },
+        brushedSteel(tint) {
+          return new THREE.MeshStandardMaterial({
+            color: tint !== undefined ? tint : 0xdce2e8,
+            map: Textures.brushedMetal(),
+            metalness: 0.88,
+            roughness: 0.26
+          });
+        },
+        chrome(tint) {
+          return new THREE.MeshStandardMaterial({
+            color: tint !== undefined ? tint : 0xf0f4f8,
+            metalness: 0.96,
+            roughness: 0.1
+          });
+        },
+        matte(color, roughness) {
+          return new THREE.MeshStandardMaterial({
+            color: color,
+            metalness: 0.05,
+            roughness: roughness !== undefined ? roughness : 0.72
+          });
+        }
+      };
+
+      // ==========================================================
+      // 3D GAS MOLECULE CLOUD (INSTANCEDMESH - 60 FPS)
+      // ==========================================================
+      class GasCloud {
+        constructor(options) {
+          const opt = options || {};
+          this.count = opt.count || 110;
+          this.radius = opt.moleculeRadius || 0.048;
+          this.shape = opt.shape || 'cylinder'; // 'cylinder' | 'sphere' | 'box'
+          this.bounds = opt.bounds || { r: 1, yMin: -1, yMax: 1, hx: 1, hy: 1, hz: 1 };
+          this.center = new THREE.Vector3(...(opt.center || [0, 0, 0]));
+
+          const geo = new THREE.SphereGeometry(this.radius, 10, 8);
+          this.material = new THREE.MeshStandardMaterial({
+            color: 0x52d6ff,
+            emissive: 0x165a72,
+            emissiveIntensity: 0.55,
+            roughness: 0.25,
+            metalness: 0.15,
+            transparent: true,
+            opacity: 0.85
+          });
+
+          this.mesh = new THREE.InstancedMesh(geo, this.material, this.count);
+          this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+          this.dummy = new THREE.Object3D();
+          this.positions = [];
+          this.velocities = [];
+          this.scales = [];
+
+          for (let i = 0; i < this.count; i++) {
+            const p = this._randomInside();
+            const v = new THREE.Vector3(
+              (Math.random() - 0.5) * 2,
+              (Math.random() - 0.5) * 2,
+              (Math.random() - 0.5) * 2
+            ).normalize().multiplyScalar(0.6 + Math.random() * 0.9);
+            this.positions.push(p);
+            this.velocities.push(v);
+            this.scales.push(0.75 + Math.random() * 0.5);
+          }
+          this.update(0.016, 298, this.count, true);
+        }
+
+        _randomInside() {
+          const b = this.bounds;
+          if (this.shape === 'sphere') {
+            const u = Math.random();
+            const v = Math.random();
+            const theta = u * 2.0 * Math.PI;
+            const phi = Math.acos(2.0 * v - 1.0);
+            const r = Math.cbrt(Math.random()) * Math.max(0.1, (b.r || 1) - this.radius * 1.4);
+            return new THREE.Vector3(
+              r * Math.sin(phi) * Math.cos(theta),
+              r * Math.cos(phi),
+              r * Math.sin(phi) * Math.sin(theta)
+            );
+          }
+          if (this.shape === 'box') {
+            return new THREE.Vector3(
+              (Math.random() * 2 - 1) * (b.hx || 1),
+              (Math.random() * 2 - 1) * (b.hy || 1),
+              (Math.random() * 2 - 1) * (b.hz || 1)
+            );
+          }
+          // cylinder
+          const ang = Math.random() * Math.PI * 2;
+          const rr = Math.sqrt(Math.random()) * Math.max(0.08, (b.r || 1) - this.radius * 1.4);
+          const yMin = b.yMin !== undefined ? b.yMin : -1;
+          const yMax = b.yMax !== undefined ? b.yMax : 1;
+          return new THREE.Vector3(
+            Math.cos(ang) * rr,
+            lerp(yMin, yMax, Math.random()),
+            Math.sin(ang) * rr
+          );
+        }
+
+        setBounds(newBounds, centerArr) {
+          Object.assign(this.bounds, newBounds);
+          if (centerArr) this.center.set(centerArr[0], centerArr[1], centerArr[2]);
+        }
+
+        update(dt, tempK, activeCount, visible, opacity) {
+          this.mesh.visible = visible !== false;
+          if (!this.mesh.visible) return;
+
+          const speedFactor = Math.sqrt(Math.max(120, tempK) / 298) * 1.95;
+          const tNorm = clamp((tempK - 240) / 220, 0, 1);
+
+          // Temperature color ramp: icy cyan -> bright teal -> warm amber -> hot red-orange
+          const col = new THREE.Color();
+          if (tNorm < 0.45) {
+            col.setRGB(
+              lerp(0.28, 0.18, tNorm / 0.45),
+              lerp(0.75, 0.88, tNorm / 0.45),
+              lerp(1.0, 0.82, tNorm / 0.45)
+            );
+          } else {
+            const k = (tNorm - 0.45) / 0.55;
+            col.setRGB(
+              lerp(0.18, 1.0, k),
+              lerp(0.88, 0.34, k),
+              lerp(0.82, 0.14, k)
+            );
+          }
+          this.material.color.copy(col);
+          this.material.emissive.copy(col).multiplyScalar(0.55);
+          if (opacity !== undefined) this.material.opacity = opacity;
+
+          const showN = clamp(Math.round(activeCount !== undefined ? activeCount : this.count), 0, this.count);
+          const b = this.bounds;
+          const pad = this.radius * 1.25;
+
+          for (let i = 0; i < this.count; i++) {
+            if (i >= showN) {
+              this.dummy.scale.set(0, 0, 0);
+              this.dummy.updateMatrix();
+              this.mesh.setMatrixAt(i, this.dummy.matrix);
+              continue;
+            }
+            const p = this.positions[i];
+            const v = this.velocities[i];
+            p.addScaledVector(v, dt * speedFactor);
+
+            if (this.shape === 'sphere') {
+              const rx = Math.max(0.08, (b.rx || b.r || 1) - pad);
+              const ry = Math.max(0.08, (b.ry || b.r || 1) - pad);
+              const rz = Math.max(0.08, (b.rz || b.r || 1) - pad);
+              const nx = p.x / rx, ny = p.y / ry, nz = p.z / rz;
+              const d2 = nx * nx + ny * ny + nz * nz;
+              if (d2 > 1) {
+                const inv = 1 / Math.sqrt(d2);
+                p.set(nx * inv * rx, ny * inv * ry, nz * inv * rz);
+                const normal = new THREE.Vector3(nx / rx, ny / ry, nz / rz).normalize();
+                v.reflect(normal);
+              }
+            } else if (this.shape === 'box') {
+              const hx = Math.max(0.08, (b.hx || 1) - pad);
+              const hy = Math.max(0.08, (b.hy || 1) - pad);
+              const hz = Math.max(0.08, (b.hz || 1) - pad);
+              if (p.x > hx) { p.x = hx; v.x = -Math.abs(v.x); }
+              if (p.x < -hx) { p.x = -hx; v.x = Math.abs(v.x); }
+              if (p.y > hy) { p.y = hy; v.y = -Math.abs(v.y); }
+              if (p.y < -hy) { p.y = -hy; v.y = Math.abs(v.y); }
+              if (p.z > hz) { p.z = hz; v.z = -Math.abs(v.z); }
+              if (p.z < -hz) { p.z = -hz; v.z = Math.abs(v.z); }
+            } else {
+              // cylinder
+              const rMax = Math.max(0.08, (b.r || 1) - pad);
+              const yMin = (b.yMin !== undefined ? b.yMin : -1) + pad;
+              const yMax = Math.max(yMin + 0.05, (b.yMax !== undefined ? b.yMax : 1) - pad);
+              if (p.y > yMax) { p.y = yMax; v.y = -Math.abs(v.y); }
+              if (p.y < yMin) { p.y = yMin; v.y = Math.abs(v.y); }
+              const r2 = p.x * p.x + p.z * p.z;
+              if (r2 > rMax * rMax) {
+                const dist = Math.sqrt(r2) || 0.001;
+                const nx = p.x / dist, nz = p.z / dist;
+                p.x = nx * rMax;
+                p.z = nz * rMax;
+                const dot = v.x * nx + v.z * nz;
+                if (dot > 0) {
+                  v.x -= 2 * dot * nx;
+                  v.z -= 2 * dot * nz;
+                }
+              }
+            }
+
+            this.dummy.position.set(p.x + this.center.x, p.y + this.center.y, p.z + this.center.z);
+            const s = this.scales[i];
+            this.dummy.scale.set(s, s, s);
+            this.dummy.updateMatrix();
+            this.mesh.setMatrixAt(i, this.dummy.matrix);
+          }
+          this.mesh.instanceMatrix.needsUpdate = true;
+        }
+      }
+
+      // ==========================================================
+      // SOFT SPRITE PARTICLE SYSTEM (STEAM, FLAME, SPRAY, SNOW)
+      // ==========================================================
+      class ParticleSystem {
+        constructor(options) {
+          const opt = options || {};
+          this.count = opt.count || 120;
+          this.positions = new Float32Array(this.count * 3);
+          this.colors = new Float32Array(this.count * 3);
+          this.meta = [];
+          for (let i = 0; i < this.count; i++) {
+            this.positions[i * 3 + 1] = -999;
+            this.colors[i * 3] = 1;
+            this.colors[i * 3 + 1] = 1;
+            this.colors[i * 3 + 2] = 1;
+            this.meta.push({ life: 0, maxLife: 1, vx: 0, vy: 0, vz: 0, active: false });
+          }
+          this.geo = new THREE.BufferGeometry();
+          this.geo.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
+          this.geo.setAttribute('color', new THREE.BufferAttribute(this.colors, 3));
+          this.mat = new THREE.PointsMaterial({
+            size: opt.size || 0.35,
+            map: Textures.radialGlow(),
+            vertexColors: true,
+            transparent: true,
+            opacity: opt.opacity !== undefined ? opt.opacity : 0.8,
+            depthWrite: false,
+            blending: opt.additive ? THREE.AdditiveBlending : THREE.NormalBlending
+          });
+          this.points = new THREE.Points(this.geo, this.mat);
+          this.points.frustumCulled = false;
+        }
+
+        spawn(x, y, z, vx, vy, vz, maxLife, r, g, b) {
+          for (let i = 0; i < this.count; i++) {
+            const m = this.meta[i];
+            if (!m.active) {
+              m.active = true;
+              m.life = 0;
+              m.maxLife = maxLife || 1;
+              m.vx = vx; m.vy = vy; m.vz = vz;
+              this.positions[i * 3] = x;
+              this.positions[i * 3 + 1] = y;
+              this.positions[i * 3 + 2] = z;
+              this.colors[i * 3] = r !== undefined ? r : 1;
+              this.colors[i * 3 + 1] = g !== undefined ? g : 1;
+              this.colors[i * 3 + 2] = b !== undefined ? b : 1;
+              return i;
+            }
+          }
+          return -1;
+        }
+
+        step(dt, gravityY, drag) {
+          const gY = gravityY || 0;
+          const d = drag !== undefined ? Math.pow(drag, dt * 60) : 1;
+          for (let i = 0; i < this.count; i++) {
+            const m = this.meta[i];
+            if (!m.active) continue;
+            m.life += dt;
+            if (m.life >= m.maxLife) {
+              m.active = false;
+              this.positions[i * 3 + 1] = -999;
+              continue;
+            }
+            m.vy += gY * dt;
+            m.vx *= d; m.vy *= d; m.vz *= d;
+            this.positions[i * 3] += m.vx * dt;
+            this.positions[i * 3 + 1] += m.vy * dt;
+            this.positions[i * 3 + 2] += m.vz * dt;
+          }
+          this.geo.attributes.position.needsUpdate = true;
+          this.geo.attributes.color.needsUpdate = true;
+        }
+
+        clear() {
+          for (let i = 0; i < this.count; i++) {
+            this.meta[i].active = false;
+            this.positions[i * 3 + 1] = -999;
+          }
+          this.geo.attributes.position.needsUpdate = true;
+        }
+      }
+
+      // ==========================================================
+      // 3D SCIENTIFIC FORCE VECTOR ARROW
+      // ==========================================================
+      class ForceArrow {
+        constructor(color, shaftRadius) {
+          this.group = new THREE.Group();
+          const r = shaftRadius || 0.045;
+          const mat = new THREE.MeshStandardMaterial({
+            color: color || 0x22d3ee,
+            emissive: color || 0x22d3ee,
+            emissiveIntensity: 0.35,
+            roughness: 0.3,
+            metalness: 0.2
+          });
+          this.mat = mat;
+          const shaftGeo = new THREE.CylinderGeometry(r, r, 1, 14);
+          shaftGeo.translate(0, 0.5, 0);
+          this.shaft = new THREE.Mesh(shaftGeo, mat);
+
+          const headGeo = new THREE.ConeGeometry(r * 2.7, 0.28, 16);
+          headGeo.translate(0, 0.14, 0);
+          this.head = new THREE.Mesh(headGeo, mat);
+
+          this.group.add(this.shaft, this.head);
+          this._up = new THREE.Vector3(0, 1, 0);
+          this._dir = new THREE.Vector3();
+        }
+
+        setVector(origin, dirVec, length, colorHex) {
+          const len = Math.max(0.001, length);
+          this.group.visible = length > 0.06;
+          this.group.position.copy(origin);
+          this._dir.copy(dirVec).normalize();
+          this.group.quaternion.setFromUnitVectors(this._up, this._dir);
+          const headH = Math.min(0.28, len * 0.4);
+          const shaftLen = Math.max(0.01, len - headH);
+          this.shaft.scale.set(1, shaftLen, 1);
+          this.head.position.set(0, shaftLen, 0);
+          this.head.scale.set(1, headH / 0.28, 1);
+          if (colorHex !== undefined) {
+            this.mat.color.setHex(colorHex);
+            this.mat.emissive.setHex(colorHex);
+          }
+        }
+      }
+
+      // Expose unified LabKit globally for labs-part1.js & labs-part2.js
+      window.LabKit = {
+        clamp,
+        lerp,
+        smoothstep,
+        calcVrms,
+        textures: Textures,
+        geo: Geo,
+        materials: Materials,
+        GasCloud,
+        ParticleSystem,
+        ForceArrow
+      };
+
+      // ==========================================================
+      // CORE 3D VIEWPORT, STUDIO LIGHTING & INERTIAL ORBIT CAMERA
+      // ==========================================================
+      if (typeof THREE === 'undefined') {
+        document.getElementById('stageNotice').classList.add('visible');
+        document.getElementById('noticeTitle').textContent = 'Không tải được thư viện Three.js';
+        document.getElementById('noticeBody').textContent = 'Vui lòng kiểm tra kết nối Internet để tải Three.js CDN.';
+        return;
+      }
+
+      const canvas = document.getElementById('viewport');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0d1117);
+      scene.fog = new THREE.FogExp2(0x0d1117, 0.018);
+
+      // Procedural Studio Softbox Environment Map (gives realistic specular reflections!)
+      function buildStudioEnvMap() {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        pmrem.compileEquirectangularShader();
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0x111722);
+
+        const addPanel = (w, h, color, pos, rot) => {
+          const m = new THREE.Mesh(
+            new THREE.PlaneGeometry(w, h),
+            new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })
+          );
+          m.position.set(...pos);
+          if (rot) m.rotation.set(...rot);
+          envScene.add(m);
+        };
+        // Overhead warm softbox
+        addPanel(14, 14, 0xfff8ee, [0, 9, 0], [Math.PI / 2, 0, 0]);
+        // Cool key panel left
+        addPanel(10, 7, 0xc9e4ff, [-9, 3, 4], [0, Math.PI / 2.4, 0]);
+        // Warm rim panel right
+        addPanel(9, 6, 0xffd5b0, [9, 2.5, -4], [0, -Math.PI / 1.7, 0]);
+        // Back horizon strip
+        addPanel(16, 2.6, 0x5c8ab8, [0, 1.5, -10], [0, 0, 0]);
+
+        const envRT = pmrem.fromScene(envScene, 0.045);
+        pmrem.dispose();
+        return envRT.texture;
+      }
+      scene.environment = buildStudioEnvMap();
+
+      // Studio 3-point + Hemisphere lighting
+      const hemiLight = new THREE.HemisphereLight(0xdcebff, 0x1c2129, 0.72);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight(0xfff5e8, 1.25);
+      keyLight.position.set(6, 10, 7);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.camera.near = 1;
+      keyLight.shadow.camera.far = 32;
+      keyLight.shadow.camera.left = -7;
+      keyLight.shadow.camera.right = 7;
+      keyLight.shadow.camera.top = 7;
+      keyLight.shadow.camera.bottom = -7;
+      keyLight.shadow.bias = -0.0006;
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0x8ec5ff, 0.55);
+      fillLight.position.set(-7, 4, -5);
+      scene.add(fillLight);
+
+      const rimLight = new THREE.DirectionalLight(0xffb784, 0.42);
+      rimLight.position.set(0, 5, -9);
+      scene.add(rimLight);
+
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 120);
+
+      // Self-contained inertial spherical Orbit Controller (Mouse + Touch)
+      const camCtrl = {
+        theta: 0.45, phi: 1.3, radius: 7.0,
+        tTheta: 0.45, tPhi: 1.3, tRadius: 7.0,
+        target: new THREE.Vector3(0, 0, 0),
+        tTarget: new THREE.Vector3(0, 0, 0),
+        defaultPose: { theta: 0.45, phi: 1.3, radius: 7.0, target: [0, 0, 0] },
+        autoRotate: false,
+        dragging: false,
+        panning: false,
+        lx: 0, ly: 0,
+        pinchDist: 0,
+        setPose(pose, instant) {
+          this.defaultPose = {
+            theta: pose.theta !== undefined ? pose.theta : 0.45,
+            phi: pose.phi !== undefined ? pose.phi : 1.3,
+            radius: pose.radius !== undefined ? pose.radius : 7.0,
+            target: pose.target ? [...pose.target] : [0, 0, 0]
+          };
+          this.tTheta = this.defaultPose.theta;
+          this.tPhi = this.defaultPose.phi;
+          this.tRadius = this.defaultPose.radius;
+          this.tTarget.set(...this.defaultPose.target);
+          if (instant) {
+            this.theta = this.tTheta;
+            this.phi = this.tPhi;
+            this.radius = this.tRadius;
+            this.target.copy(this.tTarget);
+          }
+        },
+        update(dt) {
+          if (this.autoRotate && !this.dragging) {
+            this.tTheta += dt * 0.28;
+          }
+          const k = 1 - Math.exp(-10 * dt);
+          this.theta = lerp(this.theta, this.tTheta, k);
+          this.phi = lerp(this.phi, clamp(this.tPhi, 0.18, Math.PI - 0.14), k);
+          this.radius = lerp(this.radius, clamp(this.tRadius, 2.0, 22.0), k);
+          this.target.lerp(this.tTarget, k);
+
+          const sinP = Math.sin(this.phi);
+          camera.position.set(
+            this.target.x + this.radius * sinP * Math.sin(this.theta),
+            this.target.y + this.radius * Math.cos(this.phi),
+            this.target.z + this.radius * sinP * Math.cos(this.theta)
+          );
+          camera.lookAt(this.target);
+        }
+      };
+
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
+      canvas.addEventListener('pointerdown', e => {
+        canvas.setPointerCapture(e.pointerId);
+        camCtrl.dragging = true;
+        camCtrl.panning = (e.button === 2 || e.shiftKey);
+        camCtrl.lx = e.clientX;
+        camCtrl.ly = e.clientY;
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!camCtrl.dragging) return;
+        const dx = e.clientX - camCtrl.lx;
+        const dy = e.clientY - camCtrl.ly;
+        camCtrl.lx = e.clientX;
+        camCtrl.ly = e.clientY;
+        if (camCtrl.panning) {
+          const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+          const up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+          const s = camCtrl.radius * 0.0014;
+          camCtrl.tTarget.addScaledVector(right, -dx * s);
+          camCtrl.tTarget.addScaledVector(up, dy * s);
+        } else {
+          camCtrl.tTheta -= dx * 0.0075;
+          camCtrl.tPhi = clamp(camCtrl.tPhi - dy * 0.0065, 0.18, Math.PI - 0.14);
+        }
+      });
+      window.addEventListener('pointerup', () => {
+        camCtrl.dragging = false;
+        camCtrl.panning = false;
+      });
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        camCtrl.tRadius = clamp(camCtrl.tRadius * (1 + e.deltaY * 0.0011), 2.0, 22.0);
+      }, { passive: false });
+
+      function resizeViewport() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(100, Math.floor(rect.width));
+        const h = Math.max(100, Math.floor(rect.height));
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      window.addEventListener('resize', resizeViewport);
+      resizeViewport();
+
+      // ==========================================================
+      // HIGH-DPI SCIENTIFIC GRAPH PLOTTER
+      // ==========================================================
+      const graphCanvas = document.getElementById('graphCanvas');
+      const gCtx = graphCanvas.getContext('2d');
+      let graphTrail = [];
+
+      function drawGraph(lab, params, telemetry, state) {
+        if (!lab || !lab.graph) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = graphCanvas.clientWidth || 300;
+        const h = graphCanvas.clientHeight || 158;
+        if (graphCanvas.width !== Math.floor(w * dpr) || graphCanvas.height !== Math.floor(h * dpr)) {
+          graphCanvas.width = Math.floor(w * dpr);
+          graphCanvas.height = Math.floor(h * dpr);
+        }
+        gCtx.save();
+        gCtx.scale(dpr, dpr);
+        gCtx.clearRect(0, 0, w, h);
+
+        const g = lab.graph;
+        const pad = { l: 42, r: 12, t: 10, b: 24 };
+        const pw = w - pad.l - pad.r;
+        const ph = h - pad.t - pad.b;
+
+        const mapX = x => pad.l + clamp((x - g.xMin) / (g.xMax - g.xMin || 1), 0, 1) * pw;
+        const mapY = y => pad.t + ph - clamp((y - g.yMin) / (g.yMax - g.yMin || 1), 0, 1) * ph;
+
+        // Grid
+        gCtx.strokeStyle = 'rgba(180, 198, 220, 0.12)';
+        gCtx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const gy = pad.t + (ph / 4) * i;
+          gCtx.beginPath();
+          gCtx.moveTo(pad.l, gy);
+          gCtx.lineTo(w - pad.r, gy);
+          gCtx.stroke();
+
+          const gx = pad.l + (pw / 4) * i;
+          gCtx.beginPath();
+          gCtx.moveTo(gx, pad.t);
+          gCtx.lineTo(gx, pad.t + ph);
+          gCtx.stroke();
+        }
+
+        // Axes
+        gCtx.strokeStyle = 'rgba(210, 224, 240, 0.45)';
+        gCtx.beginPath();
+        gCtx.moveTo(pad.l, pad.t);
+        gCtx.lineTo(pad.l, pad.t + ph);
+        gCtx.lineTo(w - pad.r, pad.t + ph);
+        gCtx.stroke();
+
+        // Axis labels
+        gCtx.fillStyle = '#8FA1B8';
+        gCtx.font = '10px "JetBrains Mono", monospace';
+        gCtx.textAlign = 'right';
+        gCtx.fillText(g.yMax.toFixed(0), pad.l - 5, pad.t + 8);
+        gCtx.fillText(g.yMin.toFixed(0), pad.l - 5, pad.t + ph);
+        gCtx.fillText(g.yLabel, pad.l - 5, pad.t + ph * 0.52);
+
+        gCtx.textAlign = 'left';
+        gCtx.fillText(g.xMin.toFixed(1), pad.l, h - 7);
+        gCtx.textAlign = 'right';
+        gCtx.fillText(g.xMax.toFixed(1), w - pad.r, h - 7);
+        gCtx.textAlign = 'center';
+        gCtx.fillText(g.xLabel, pad.l + pw * 0.5, h - 7);
+
+        // Theoretical curve
+        if (typeof g.curve === 'function') {
+          const pts = g.curve(params, telemetry, state);
+          if (pts && pts.length > 1) {
+            gCtx.strokeStyle = 'rgba(56, 206, 200, 0.58)';
+            gCtx.lineWidth = 1.8;
+            gCtx.beginPath();
+            pts.forEach((pt, idx) => {
+              const cx = mapX(pt.x), cy = mapY(pt.y);
+              if (idx === 0) gCtx.moveTo(cx, cy);
+              else gCtx.lineTo(cx, cy);
+            });
+            gCtx.stroke();
+          }
+        }
+
+        // Live point + history trail
+        if (typeof g.point === 'function') {
+          const cur = g.point(params, telemetry, state);
+          if (cur && Number.isFinite(cur.x) && Number.isFinite(cur.y)) {
+            const last = graphTrail[graphTrail.length - 1];
+            if (!last || Math.hypot(cur.x - last.x, cur.y - last.y) > 0.002) {
+              graphTrail.push({ x: cur.x, y: cur.y });
+              if (graphTrail.length > 75) graphTrail.shift();
+            }
+            if (graphTrail.length > 1) {
+              gCtx.strokeStyle = 'rgba(255, 134, 92, 0.85)';
+              gCtx.lineWidth = 2;
+              gCtx.beginPath();
+              graphTrail.forEach((pt, idx) => {
+                const cx = mapX(pt.x), cy = mapY(pt.y);
+                if (idx === 0) gCtx.moveTo(cx, cy);
+                else gCtx.lineTo(cx, cy);
+              });
+              gCtx.stroke();
+            }
+            const px = mapX(cur.x);
+            const py = mapY(cur.y);
+            // Crosshair
+            gCtx.setLineDash([3, 3]);
+            gCtx.strokeStyle = 'rgba(255, 134, 92, 0.35)';
+            gCtx.lineWidth = 1;
+            gCtx.beginPath();
+            gCtx.moveTo(px, pad.t); gCtx.lineTo(px, pad.t + ph);
+            gCtx.moveTo(pad.l, py); gCtx.lineTo(w - pad.r, py);
+            gCtx.stroke();
+            gCtx.setLineDash([]);
+
+            gCtx.fillStyle = '#FF6B42';
+            gCtx.beginPath();
+            gCtx.arc(px, py, 4.5, 0, Math.PI * 2);
+            gCtx.fill();
+            gCtx.strokeStyle = '#FFFFFF';
+            gCtx.lineWidth = 1.5;
+            gCtx.stroke();
+
+            document.getElementById('graphCoords').textContent = `${cur.x.toFixed(2)} , ${cur.y.toFixed(1)}`;
+          }
+        }
+        gCtx.restore();
+      }
+
+      // ==========================================================
+      // APPLICATION STATE & LAB SWITCHER
+      // ==========================================================
+      let activeLab = null;
+      let activeInstance = null;
+      let activeParams = {};
+      let activeState = {};
+      let xrayMode = false;
+      let currentFilter = 'all';
+      const completedLabs = new Set();
+
+      function disposeLabInstance(inst) {
+        if (!inst) return;
+        if (typeof inst.dispose === 'function') {
+          try { inst.dispose(); } catch (e) {}
+        }
+        if (inst.group) {
+          scene.remove(inst.group);
+          inst.group.traverse(obj => {
+            if (obj.geometry) obj.geometry.dispose();
+            if (obj.material) {
+              const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+              mats.forEach(m => {
+                if (m && typeof m.dispose === 'function') m.dispose();
+              });
+            }
+          });
+        }
+      }
+
+      function renderSidebar() {
+        const listEl = document.getElementById('labList');
+        listEl.innerHTML = '';
+        let loaded = 0;
+
+        window.IDEAL_GAS_LABS_ORDER.forEach(meta => {
+          const def = window.IDEAL_GAS_LABS[meta.id];
+          if (def) loaded++;
+          if (currentFilter !== 'all' && meta.lawGroup !== currentFilter) return;
+
+          const btn = document.createElement('button');
+          btn.className = 'lab-item';
+          if (!def) btn.classList.add('disabled');
+          if (activeLab && activeLab.id === meta.id) btn.classList.add('active');
+          if (completedLabs.has(meta.id)) btn.classList.add('completed');
+
+          btn.innerHTML = `
+            <span class="lab-num">${meta.num}</span>
+            <span class="lab-info">
+              <div class="lab-name">${def ? def.shortTitle : meta.fallbackTitle}</div>
+              <div class="lab-law">${def ? def.law : 'Chờ ' + meta.file}</div>
+            </span>
+            <span class="lab-check">✓</span>
+          `;
+
+          if (def) {
+            btn.addEventListener('click', () => selectLab(meta.id));
+          }
+          listEl.appendChild(btn);
+        });
+
+        document.getElementById('loadedCount').textContent = `${loaded}/10 nạp`;
+        document.getElementById('completedCount').textContent = String(completedLabs.size);
+      }
+
+      function buildControlsUI(lab) {
+        const stack = document.getElementById('controlsStack');
+        stack.innerHTML = '';
+
+        (lab.controls || []).forEach(ctrl => {
+          const card = document.createElement('div');
+          card.className = 'ctrl-card';
+
+          if (ctrl.kind === 'toggle') {
+            card.innerHTML = `
+              <label class="toggle-row">
+                <span style="font-size:12px;font-weight:600;">${ctrl.label}</span>
+                <span>
+                  <input type="checkbox" class="toggle-input" data-ctrl="${ctrl.id}" ${activeParams[ctrl.id] ? 'checked' : ''} />
+                  <span class="toggle-switch"></span>
+                </span>
+              </label>
+            `;
+            const inp = card.querySelector('input');
+            inp.addEventListener('change', () => {
+              activeParams[ctrl.id] = inp.checked;
+            });
+          } else {
+            const valStr = Number(activeParams[ctrl.id]).toFixed(ctrl.decimals || 0) + (ctrl.unit ? ' ' + ctrl.unit : '');
+            card.innerHTML = `
+              <div class="ctrl-head">
+                <span>${ctrl.label}</span>
+                <span class="ctrl-readout" id="ro_${ctrl.id}">${valStr}</span>
+              </div>
+              <input type="range" min="${ctrl.min}" max="${ctrl.max}" step="${ctrl.step}" value="${activeParams[ctrl.id]}" data-ctrl="${ctrl.id}" />
+            `;
+            const rng = card.querySelector('input');
+            rng.addEventListener('input', () => {
+              const v = parseFloat(rng.value);
+              activeParams[ctrl.id] = v;
+              document.getElementById(`ro_${ctrl.id}`).textContent =
+                v.toFixed(ctrl.decimals || 0) + (ctrl.unit ? ' ' + ctrl.unit : '');
+            });
+          }
+          stack.appendChild(card);
+        });
+
+        if (lab.actions && lab.actions.length) {
+          const row = document.createElement('div');
+          row.className = 'actions-row';
+          lab.actions.forEach(act => {
+            const b = document.createElement('button');
+            b.className = 'action-btn' + (act.secondary ? ' secondary' : '');
+            b.textContent = act.label;
+            b.addEventListener('click', () => {
+              if (activeInstance && typeof activeInstance.onAction === 'function') {
+                activeInstance.onAction(act.id, activeParams, activeState);
+                syncControlInputs(lab);
+              }
+            });
+            row.appendChild(b);
+          });
+          stack.appendChild(row);
+        }
+      }
+
+      function syncControlInputs(lab) {
+        (lab.controls || []).forEach(ctrl => {
+          const el = document.querySelector(`[data-ctrl="${ctrl.id}"]`);
+          if (!el) return;
+          if (ctrl.kind === 'toggle') {
+            el.checked = !!activeParams[ctrl.id];
+          } else {
+            el.value = activeParams[ctrl.id];
+            const ro = document.getElementById(`ro_${ctrl.id}`);
+            if (ro) {
+              ro.textContent = Number(activeParams[ctrl.id]).toFixed(ctrl.decimals || 0) + (ctrl.unit ? ' ' + ctrl.unit : '');
+            }
+          }
+        });
+      }
+
+      function selectLab(id) {
+        const lab = window.IDEAL_GAS_LABS[id];
+        if (!lab) return;
+
+        disposeLabInstance(activeInstance);
+        activeLab = lab;
+        activeParams = {};
+        activeState = { elapsed: 0 };
+        graphTrail = [];
+
+        (lab.controls || []).forEach(c => { activeParams[c.id] = c.default; });
+
+        scene.background = new THREE.Color(lab.bg !== undefined ? lab.bg : 0x0d1117);
+        scene.fog = new THREE.FogExp2(lab.fogColor !== undefined ? lab.fogColor : (lab.bg || 0x0d1117), lab.fogDensity !== undefined ? lab.fogDensity : 0.016);
+
+        camCtrl.setPose(lab.camera || { theta: 0.45, phi: 1.3, radius: 7, target: [0, 0, 0] }, true);
+
+        try {
+          activeInstance = lab.build(scene, window.LabKit);
+          if (activeInstance && activeInstance.group) {
+            scene.add(activeInstance.group);
+          }
+          document.getElementById('stageNotice').classList.remove('visible');
+        } catch (err) {
+          console.error('Lỗi dựng lab ' + id + ':', err);
+          document.getElementById('stageNotice').classList.add('visible');
+          document.getElementById('noticeTitle').textContent = 'Lỗi khởi tạo mô hình ' + lab.number;
+          document.getElementById('noticeBody').textContent = String(err.message || err);
+        }
+
+        // Update static HUD & Inspector
+        document.getElementById('hudNum').textContent = 'LAB ' + lab.number;
+        document.getElementById('hudLaw').textContent = lab.law.toUpperCase();
+        document.getElementById('hudTitle').textContent = lab.title;
+        document.getElementById('hudFormula').textContent = lab.formula;
+        document.getElementById('lawTagMini').textContent = lab.lawTag || lab.law;
+        document.getElementById('graphTitle').textContent = (lab.graph && lab.graph.title) ? lab.graph.title.toUpperCase() : 'ĐỒ THỊ';
+        document.getElementById('notesBox').innerHTML = `<p><strong>Hiện tượng:</strong> ${lab.summary}</p><p><strong>Giải thích Vật lí 12:</strong> ${lab.deepPhysics}</p>`;
+
+        // Challenge UI
+        if (lab.challenge) {
+          document.getElementById('challengePrompt').textContent = lab.challenge.prompt;
+          document.getElementById('challengeHint').textContent = 'Gợi ý: ' + lab.challenge.hint;
+        }
+
+        buildControlsUI(lab);
+        renderSidebar();
+      }
+
+      // HUD BUTTON EVENTS
+      document.getElementById('btnXray').addEventListener('click', function () {
+        xrayMode = !xrayMode;
+        this.classList.toggle('teal-active', xrayMode);
+      });
+      document.getElementById('btnOrbit').addEventListener('click', function () {
+        camCtrl.autoRotate = !camCtrl.autoRotate;
+        this.classList.toggle('active', camCtrl.autoRotate);
+      });
+      document.getElementById('btnResetCam').addEventListener('click', function () {
+        camCtrl.setPose(camCtrl.defaultPose, false);
+      });
+      document.getElementById('btnChallenge').addEventListener('click', function () {
+        const card = document.getElementById('challengeCard');
+        const open = !card.classList.contains('open');
+        card.classList.toggle('open', open);
+        this.classList.toggle('active', open);
+      });
+
+      document.getElementById('filterBar').addEventListener('click', e => {
+        const btn = e.target.closest('.filter-btn');
+        if (!btn) return;
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderSidebar();
+      });
+
+      // ==========================================================
+      // MAIN ANIMATION & TELEMETRY LOOP (60 FPS)
+      // ==========================================================
+      let lastTime = performance.now();
+      let uiTick = 0;
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        camCtrl.update(dt);
+
+        if (activeLab && activeInstance) {
+          activeState.elapsed = (activeState.elapsed || 0) + dt;
+          const telemetry = activeLab.compute(activeParams, dt, activeState);
+
+          if (typeof activeInstance.update === 'function') {
+            activeInstance.update(activeParams, telemetry, dt, activeState.elapsed, xrayMode, activeState);
+          }
+
+          uiTick += dt;
+          if (uiTick >= 0.05) {
+            uiTick = 0;
+            updateTelemetryUI(activeLab, activeParams, telemetry, activeState);
+            drawGraph(activeLab, activeParams, telemetry, activeState);
+          }
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      function updateTelemetryUI(lab, params, tel, state) {
+        if (!tel) return;
+        const P = tel.P_kPa;
+        const V = tel.V_L;
+        const T = tel.T_K;
+        const vrms = tel.v_rms || calcVrms(T);
+
+        document.getElementById('valP').textContent = P >= 1000 ? P.toFixed(0) : P.toFixed(1);
+        document.getElementById('subP').textContent = (P / 101.325).toFixed(2) + ' atm';
+        document.getElementById('valV').textContent = V < 0.1 ? (V * 1000).toFixed(1) : V.toFixed(2);
+        document.getElementById('subV').textContent = V < 0.1 ? 'mL (cm³)' : 'lít (dm³)';
+        document.getElementById('valT').textContent = (T - 273.15).toFixed(1) + '°C';
+        document.getElementById('subT').textContent = T.toFixed(1) + ' K';
+        document.getElementById('valVrms').textContent = Math.round(vrms);
+
+        const strip = document.getElementById('statusStrip');
+        strip.className = 'status-strip ' + (tel.status || 'NORMAL');
+        document.getElementById('statusText').textContent = tel.statusLabel || 'TRẠNG THÁI ỔN ĐỊNH';
+        document.getElementById('statusCode').textContent = tel.status === 'CRITICAL' ? 'ALERT' : (tel.status === 'WARNING' ? 'WARN' : 'NOMINAL');
+
+        const callout = document.getElementById('calloutBar');
+        callout.textContent = tel.callout || lab.summary;
+        callout.className = 'callout-bar' + (tel.status === 'CRITICAL' ? ' crit' : (tel.status === 'WARNING' ? ' warn' : ''));
+
+        // Extra lab metrics
+        const extraEl = document.getElementById('extraMetrics');
+        if (tel.extraMetrics && tel.extraMetrics.length) {
+          extraEl.innerHTML = tel.extraMetrics.map(m =>
+            `<div class="extra-pill"><span>${m.label}</span><span>${m.value} ${m.unit || ''}</span></div>`
+          ).join('');
+        } else {
+          extraEl.innerHTML = '';
+        }
+
+        // Challenge evaluation
+        if (lab.challenge && typeof lab.challenge.check === 'function') {
+          const res = lab.challenge.check(params, tel, state);
+          const pct = Math.round(clamp(res.progress || 0, 0, 1) * 100);
+          const fill = document.getElementById('challengeFill');
+          fill.style.width = pct + '%';
+          fill.classList.toggle('passed', !!res.passed);
+          document.getElementById('challengePct').textContent = pct + '%';
+          document.getElementById('challengeStatusText').textContent = res.statusText || '';
+          document.getElementById('challengeBadge').textContent = res.passed ? 'ĐÃ HOÀN THÀNH' : 'ĐANG THỰC HIỆN';
+          if (res.passed && !completedLabs.has(lab.id)) {
+            completedLabs.add(lab.id);
+            renderSidebar();
+          }
+        }
+      }
+
+      // BOOT AFTER PART 1 & PART 2 LOAD
+      window.addEventListener('DOMContentLoaded', () => {
+        renderSidebar();
+        const firstAvailable = window.IDEAL_GAS_LABS_ORDER.find(m => !!window.IDEAL_GAS_LABS[m.id]);
+        if (firstAvailable) {
+          selectLab(firstAvailable.id);
+        } else {
+          document.getElementById('stageNotice').classList.add('visible');
+        }
+        requestAnimationFrame(animate);
+      });
+    })();
+  </script>
+
+  <!-- NẠP 2 FILE PHÒNG THÍ NGHIỆM 3D CHI TIẾT (ĐẶT CÙNG THƯ MỤC VỚI index.html) -->
+  <script src="./labs-part1.js"></script>
+  <script src="./labs-part2.js"></script>
+</body>
+</html>
